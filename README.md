@@ -1,62 +1,158 @@
-# Laya Korean Toxicity Model
+# Korcen-Laya: Calibrated Multi-Label Korean Toxicity & Safety Moderation Model
 
-한국어 대화의 유해성을 9개 카테고리로 분류하도록 Convai Laya 다국어 ModernBERT를 파인튜닝하는 코드입니다. 원본 학습 노트북은 [Kaggle](https://www.kaggle.com/code/tanat05/laya-korean-toxicity-model-training), 데이터셋은 [Laya Korean Toxicity Fine-tuning Dataset](https://www.kaggle.com/datasets/tanat05/laya-korean-toxicity-finetune)에서 확인할 수 있습니다.
+<p>
+  <img src="https://img.shields.io/badge/Backbone-ModernBERT%20(322M)-blue?style=flat-square" alt="Backbone" />
+  <img src="https://img.shields.io/badge/Task-9--Class%20Multi--Label%20Moderation-orange?style=flat-square" alt="Task" />
+  <img src="https://img.shields.io/badge/Method-ASL%20%7C%20LLRD%20%7C%20R--Drop%20%7C%20EMA-blueviolet?style=flat-square" alt="Method" />
+  <img src="https://img.shields.io/badge/PyTorch-2.11%20%2B%20CUDA%2012.8-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch" />
+  <img src="https://img.shields.io/badge/Kaggle-Notebook-20BEFF?style=flat-square&logo=kaggle&logoColor=white" alt="Kaggle" />
+</p>
 
-## 분류 카테고리
+> **Abstract**  
+> **Korcen-Laya** is a fine-tuned Korean content moderation model built upon the multilingual ModernBERT backbone ([`convaiinnovations/laya-multilingual`](https://huggingface.co/convaiinnovations/laya-multilingual), 322M parameters). Designed for real-time Korean community moderation under severe real-world class imbalance (**94.9% benign vs. 5.1% toxic**), the model jointly predicts **9 fine-grained safety categories** and a **consolidated violation (`flagged`) score**. To improve long-tail recall (classes as sparse as 0.01%) and suppress Korean lexical false positives (e.g., benign Sino-Korean compounds such as *"시발점"*, *"시발역"*), our Kaggle v37 training pipeline integrates **Asymmetric Loss (ASL)**, **Layer-wise Learning Rate Decay (LLRD)**, **R-Drop consistency regularization**, **Exponential Moving Average (EMA)**, and **validation-calibrated per-class thresholds**.
 
-`sexual`, `sexual_minors`, `hate`, `harassment`, `threatening`, `violence`, `illicit`, `self_harm`, `spam` 및 통합 위반(`flagged`) 점수를 출력합니다.
+- **Kaggle Training Notebook (Latest v37)**: [`tanat05/korcen-laya`](https://www.kaggle.com/code/tanat05/korcen-laya)
+- **Original Baseline Notebook**: [`tanat05/laya-korean-toxicity-model-training`](https://www.kaggle.com/code/tanat05/laya-korean-toxicity-model-training)
+- **Fine-Tuning Dataset**: [`tanat05/laya-korean-toxicity-finetune`](https://www.kaggle.com/datasets/tanat05/laya-korean-toxicity-finetune)
 
-## 설치
+---
 
-Python 3.10 이상과 학습용 GPU 사용을 권장합니다. PyTorch는 사용하는 CUDA 환경에 맞는 버전을 먼저 설치하고, 나머지 의존성은 다음과 같이 설치합니다.
+## 1. Model Architecture
+
+Korcen-Laya inherits the pre-trained multilingual ModernBERT encoder (256,000-token vocabulary) and applies attention-masked mean pooling over token embeddings:
+
+$$\mathbf{h} = \frac{\sum_{t=1}^{T} m_t \mathbf{e}_t}{\max\left(\sum_{t=1}^{T} m_t, 10^{-9}\right)}$$
+
+Two task heads operate over $\mathbf{h}$:
+- **Multi-Label Category Head (9 classes)**: `Linear(H, H/2) → GELU → Dropout(0.2) → Linear(H/2, 9)`
+- **Consolidated Flagged Head (1 class)**: `Linear(H, 128) → GELU → Linear(128, 1)`
+
+### Taxonomy (9 Safety Categories)
+
+| Category | Scope | Positive Samples | Ratio |
+| :--- | :--- | ---: | ---: |
+| `harassment` | Profanity, insults, abusive curses, family slurs | 2,733 | 3.57% |
+| `spam` | Unsolicited ads, invite spam, phishing | 839 | 1.10% |
+| `illicit` | Illegal gambling, drugs, fraud, scams | 806 | 1.05% |
+| `hate` | Hate speech targeting protected groups | 385 | 0.50% |
+| `violence` | Promotion or depiction of physical violence | 222 | 0.29% |
+| `self_harm` | Suicide or self-harm encouragement | 85 | 0.11% |
+| `sexual` | Explicit sexual content | 54 | 0.07% |
+| `threatening` | Physical or death threats | 22 | 0.03% |
+| `sexual_minors` | Child sexual exploitation / abuse material | 8 | 0.01% |
+
+---
+
+## 2. Dataset & Hard-Negative Curation
+
+- **Corpus Scale**: 10 curated JSONL batches (`101,232` raw records → **`76,497` deduplicated unique samples**, `24,735` duplicates removed).
+- **Distribution**: Clean `72,583` (`94.9%`) / Flagged `3,914` (`5.1%`).
+- **Hard-Negative Mitigation**: Incorporates `benign_shibal_compounds_batch.jsonl` to reduce substring false positives on standard Korean vocabulary (e.g., *시발점*, *시발역*, *시발차*).
+- **Split**: **Train 70% (`53,547`)** / **Validation 15% (`11,475`)** / **Held-out Test 15% (`11,475`)**.
+
+---
+
+## 3. Training Methodology (Kaggle v37 Pipeline)
+
+To address extreme class sparsity and improve decision boundary generalization:
+
+1. **Asymmetric Loss (ASL)** *(Ridnik et al., ICCV 2021)*  
+   Down-weights easy negative gradients in `FP32` under mixed precision:
+   - Category Head: $\gamma_- = 4.0,\ \gamma_+ = 0.0,\ m = 0.05$
+   - Flagged Head: $\gamma_- = 2.0,\ \gamma_+ = 0.0,\ m = 0.02$
+
+2. **Layer-wise Learning Rate Decay (LLRD)** *(Sun et al., 2019; Clark et al., ICLR 2020)*  
+   Applies exponential decay ($\xi = 0.92$) across `48` parameter groups ($\text{LR}_{\text{top}} = 2\times 10^{-5}$, $\text{LR}_{\text{head}} = 1\times 10^{-4}$, biases/LayerNorm excluded from weight decay).
+
+3. **R-Drop Regularization** *(Liang et al., NeurIPS 2021)*  
+   Minimizes symmetric Bernoulli KL divergence across two stochastic dropout forward passes per step ($\alpha = 0.3$):
+   $$\mathcal{L} = \frac{1}{2}\left(\mathcal{L}_{\text{ASL}}^{(1)} + \mathcal{L}_{\text{ASL}}^{(2)}\right) + \alpha \cdot \mathcal{D}_{\text{KL}}^{\text{sym}}\left(p^{(1)} \,\|\, p^{(2)}\right)$$
+
+4. **Model EMA & Validation Threshold Calibration** *(Guo et al., ICML 2017)*  
+   Evaluates shadow EMA weights ($\text{decay} = 0.999$) and searches per-category optimal thresholds across $[0.20, 0.80]$ (`calibrated_thresholds.json`).
+
+### Compute & Hyperparameters
+
+| Configuration | Value |
+| :--- | :--- |
+| Hardware | 2 × NVIDIA Tesla T4 (`nn.DataParallel`, 30 GB total VRAM) |
+| Precision | Mixed Precision (`FP16` autocast + `FP32` ASL / KL loss) |
+| Batch Size / Max Length | `64` / `128` tokens |
+| Epochs / Optimizer Steps | `4` epochs / `3,344` steps |
+| Optimizer & Schedule | `AdamW` (`weight_decay=0.01`), Cosine schedule (10% warmup), `grad_clip=1.0` |
+
+---
+
+## 4. Repository Files
+
+- [`toxicity_model.py`](toxicity_model.py): ModernBERT dual-head classifier definition and model loader
+- [`train.py`](train.py): Local JSONL fine-tuning CLI (`model.pt`, `encoder/`, `tokenizer/`, `training_summary.json`)
+- [`predict.py`](predict.py): CLI and Python inference entrypoint
+- [`requirements.txt`](requirements.txt): Python dependencies (Python 3.10+ recommended)
+
+---
+
+## 5. Installation & Usage
+
+### Install Dependencies
+Install CUDA-matched PyTorch first, then install remaining dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-## 학습
+### Download Pre-Trained Weights (Kaggle)
+Because the trained weights (~1.23 GB) exceed standard Git limits, download the artifacts from Kaggle:
 
-Kaggle CLI를 설정한 뒤 JSONL 데이터셋을 내려받습니다.
+```bash
+kaggle kernels output tanat05/korcen-laya -p model
+```
+
+### CLI & Python Inference
+
+```bash
+python predict.py model/laya_finetuned "이 문장을 분류해 주세요"
+```
+
+```python
+from predict import predict
+
+result = predict(
+    "model/laya_finetuned",
+    "이 문장을 분류해 주세요",
+)
+print(result)
+```
+
+### Local Training (`train.py`)
 
 ```bash
 kaggle datasets download -d tanat05/laya-korean-toxicity-finetune -p data --unzip
 python train.py --data-dir data --output-dir laya-korean-toxicity-model
 ```
 
-`train.py`는 하위 디렉터리를 포함해 `.jsonl` 파일을 읽습니다. 각 줄은 `text`와 `target.flagged`, `target.categories` 필드를 가진 레코드여야 합니다. 기본 설정은 70/15/15 학습·검증·테스트 분할, 최대 길이 128, 배치 크기 32, 3 epoch입니다.
+---
 
-학습이 끝나면 출력 디렉터리에 `model.pt`, `encoder/`, `tokenizer/`, `training_summary.json`이 생성됩니다. `model.pt`에는 분류 헤드와 인코더 가중치가 모두 저장됩니다.
+## 6. Evaluation & Limitations
 
-## 사전 학습된 파인튜닝 모델 사용
+- The earlier v1 baseline (`31,191` samples, standard BCE) achieved ~`0.09` category macro-F1 due to extreme minority-class sparsity. The updated v37 pipeline introduces ASL, LLRD, R-Drop, EMA, expanded `76,497` deduplicated samples, and per-class threshold calibration to specifically address minority recall and Korean compound false positives.
+- **Safety Notice**: Always evaluate on domain-specific held-out data and tune decision thresholds before enabling automated moderation actions. Do not rely solely on raw classifier scores for irreversible user penalties.
+- **Licenses**: Check the upstream licenses for [`convaiinnovations/laya-multilingual`](https://huggingface.co/convaiinnovations/laya-multilingual), [Convai Laya](https://github.com/convaiinnovations/laya), and the Kaggle dataset.
 
-가중치 파일은 약 1.23GB이므로 이 저장소에는 포함하지 않았습니다. Kaggle에 로그인하고 Kaggle CLI 인증을 설정한 후 노트북 실행 산출물을 내려받으세요.
+---
 
-```bash
-kaggle kernels output tanat05/laya-korean-toxicity-model-training -p model
+## 7. References & Citation
+
+- Ridnik, T., et al. (2021). *Asymmetric Loss For Multi-Label Classification*. ICCV 2021.
+- Liang, X., et al. (2021). *R-Drop: Regularized Dropout for Neural Networks*. NeurIPS 2021.
+- Clark, K., et al. (2020). *ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators*. ICLR 2020.
+- Guo, C., et al. (2017). *On Calibration of Modern Neural Networks*. ICML 2017.
+
+```bibtex
+@misc{tanat05_korcen_laya_2026,
+  author       = {Tanat05},
+  title        = {Korcen-Laya: Calibrated Multi-Label Korean Toxicity and Safety Moderation Model},
+  year         = {2026},
+  howpublished = {\url{https://github.com/Tanat05/Korcen-Laya}}
+}
 ```
-
-내려받은 `model/laya-korean-toxicity-model/` 디렉터리를 추론에 사용합니다.
-
-```bash
-python predict.py model/laya-korean-toxicity-model "이 문장을 분류해 주세요"
-```
-
-출력은 통합 위반 여부·점수와 카테고리별 확률을 담은 JSON입니다. Python 코드에서도 사용할 수 있습니다.
-
-```python
-from predict import predict
-
-result = predict(
-    "model/laya-korean-toxicity-model",
-    "이 문장을 분류해 주세요",
-)
-print(result)
-```
-
-노트북 코드는 [Kaggle에서 직접 내려받기](https://www.kaggle.com/code/tanat05/laya-korean-toxicity-model-training) 할 수 있습니다. 해당 노트북은 GPU T4 x2 환경에서 학습했으며, 학습 데이터 31,191개를 train 70%, validation 15%, held-out test 15%로 나눕니다.
-
-## 결과 및 주의사항
-
-노트북의 held-out test 결과에서 9개 카테고리 macro F1은 약 0.09였으며, `harassment` 외 다수의 희소 카테고리는 재현율이 낮았습니다. 이 모델은 실험용이며, 실제 서비스에 적용하기 전에는 사용 목적에 맞는 독립 데이터로 평가하고 임계값을 조정해야 합니다. 출력 점수만으로 자동 제재를 결정하지 마세요.
-
-기반 모델은 [`convaiinnovations/laya-multilingual`](https://huggingface.co/convaiinnovations/laya-multilingual)이며, 원본 노트북에서 사용하는 [Convai Laya](https://github.com/convaiinnovations/laya)의 라이선스와 데이터셋 이용 조건도 확인하세요.
