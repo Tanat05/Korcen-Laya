@@ -85,7 +85,34 @@ To address extreme class sparsity and improve decision boundary generalization:
 
 ---
 
-## 4. Repository Files
+## 4. Model Compression & Distillation (`Korcen-Laya-Mini`, Kaggle v38)
+
+To meet ultra-low-latency CPU moderation budgets without sacrificing high-frequency toxicity detection, the Kaggle v38 pipeline distills the 22-layer Teacher into a compact **6-layer `Korcen-Laya-Mini`** student and exports a **Dynamic INT8** variant:
+
+1. **Uniform Transformer Layer Pruning** *(Sanh et al., NeurIPS 2019 Workshop — DistilBERT)*  
+   Initializes a 6-layer `ModernBertModel` student by selecting evenly spaced teacher transformer layers (`[0, 4, 8, 12, 16, 21]`), cutting encoder depth by **72.7%**.
+
+2. **Response-Based Knowledge Distillation** *(Hinton et al., 2015)*  
+   Trains the 6-layer student for 3 epochs (`batch_size=64`, LLRD $\text{LR}_{\text{top}}=5\times 10^{-5}$) by combining ground-truth Asymmetric Loss with temperature-scaled soft targets ($T = 2.0$) from the frozen 22-layer teacher:
+   $$\mathcal{L}_{\text{KD}} = \frac{1}{2}\,\mathcal{L}_{\text{ASL}}(z_S, y) + \frac{1}{2}\,T^2\,\mathcal{L}_{\text{BCE}}\!\left(\frac{z_S}{T},\ \sigma\!\left(\frac{z_T}{T}\right)\right)$$
+
+3. **Post-Training Dynamic INT8 Quantization** *(Jacob et al., CVPR 2018)*  
+   Quantizes all `nn.Linear` projection weights to `qint8` (`torch.ao.quantization.quantize_dynamic`) with dynamic activation scaling for zero-GPU CPU inference (`model_int8.pt`).
+
+4. **Validation Threshold Calibration & Hard-Negative Verification**  
+   Independently calibrates per-category thresholds (`calibrated_thresholds.json`) on the student validation probabilities and benchmarks Teacher vs. Student-FP32 vs. Student-INT8 on CPU latency (`ms/msg`), parameter count, model size, held-out F1, and Korean compound sanity checks (*시발점*, *시발역*).
+
+| Variant | Layers | Quantization | Benchmarked Metrics |
+| :--- | :---: | :---: | :--- |
+| **Korcen-Laya Teacher** | 22L | `FP32` | Held-Out Binary F1, Cat Macro-F1, CPU ms/msg (`1.00x` baseline) |
+| **Korcen-Laya-Mini Student** | 6L | `FP32` | Held-Out Binary F1, Cat Macro-F1, Size MB, CPU Speedup |
+| **Korcen-Laya-Mini INT8** | 6L | `QInt8` (`nn.Linear`) | Held-Out Binary F1, Cat Macro-F1, Size MB, CPU Speedup |
+
+*(Live Kaggle v38 metrics are exported automatically to `/kaggle/working/laya-korean-toxicity-mini/benchmark_compact.json`.)*
+
+---
+
+## 5. Repository Files
 
 - [`toxicity_model.py`](toxicity_model.py): ModernBERT dual-head classifier definition and model loader
 - [`train.py`](train.py): Local JSONL fine-tuning CLI (`model.pt`, `encoder/`, `tokenizer/`, `training_summary.json`)
@@ -94,7 +121,7 @@ To address extreme class sparsity and improve decision boundary generalization:
 
 ---
 
-## 5. Installation & Usage
+## 6. Installation & Usage
 
 ### Install Dependencies
 Install CUDA-matched PyTorch first, then install remaining dependencies:
@@ -136,20 +163,24 @@ python train.py --data-dir data --output-dir laya-korean-toxicity-model
 
 ---
 
-## 6. Evaluation & Limitations
+## 7. Evaluation & Limitations
 
-- The earlier v1 baseline (`31,191` samples, standard BCE) achieved ~`0.09` category macro-F1 due to extreme minority-class sparsity. The updated v37 pipeline introduces ASL, LLRD, R-Drop, EMA, expanded `76,497` deduplicated samples, and per-class threshold calibration to specifically address minority recall and Korean compound false positives.
+- **Baseline vs. v37/v38 Pipeline**: The original `31,191`-sample BCE baseline achieved ~`0.09` category macro-F1 due to extreme class sparsity. The v37 pipeline improved validation category macro-F1 to **`0.6034`** (`53,547` train / `11,475` val / `11,475` test) via ASL, LLRD, R-Drop, EMA, and per-class threshold calibration.
+- **Hard-Negative Coverage**: v38 adds `benign_shibal_compounds_v2.jsonl` (`390` additional curated sentences) alongside `Korcen-Laya-Mini` 6L distillation & INT8 quantization benchmarking.
 - **Safety Notice**: Always evaluate on domain-specific held-out data and tune decision thresholds before enabling automated moderation actions. Do not rely solely on raw classifier scores for irreversible user penalties.
 - **Licenses**: Check the upstream licenses for [`convaiinnovations/laya-multilingual`](https://huggingface.co/convaiinnovations/laya-multilingual), [Convai Laya](https://github.com/convaiinnovations/laya), and the Kaggle dataset.
 
 ---
 
-## 7. References & Citation
+## 8. References & Citation
 
 - Ridnik, T., et al. (2021). *Asymmetric Loss For Multi-Label Classification*. ICCV 2021.
 - Liang, X., et al. (2021). *R-Drop: Regularized Dropout for Neural Networks*. NeurIPS 2021.
 - Clark, K., et al. (2020). *ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators*. ICLR 2020.
 - Guo, C., et al. (2017). *On Calibration of Modern Neural Networks*. ICML 2017.
+- Hinton, G., Vinyals, O., & Dean, J. (2015). *Distilling the Knowledge in a Neural Network*. NeurIPS Deep Learning Workshop 2014 / arXiv:1503.02531.
+- Sanh, V., Debut, L., Chaumond, J., & Wolf, T. (2019). *DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter*. NeurIPS EMC² Workshop 2019.
+- Jacob, B., et al. (2018). *Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference*. CVPR 2018.
 
 ```bibtex
 @misc{tanat05_korcen_laya_2026,
