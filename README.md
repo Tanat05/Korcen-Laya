@@ -5,12 +5,14 @@
   <img src="https://img.shields.io/badge/Task-9--Class%20Multi--Label%20Moderation-orange?style=flat-square" alt="Task" />
   <img src="https://img.shields.io/badge/Method-ASL%20%7C%20LLRD%20%7C%20R--Drop%20%7C%20EMA-blueviolet?style=flat-square" alt="Method" />
   <img src="https://img.shields.io/badge/PyTorch-2.11%20%2B%20CUDA%2012.8-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch" />
+  <img src="https://img.shields.io/badge/Hugging%20Face-Tanat05%2FKorcen--Laya-FFD21E?style=flat-square&logo=huggingface&logoColor=black" alt="Hugging Face" />
   <img src="https://img.shields.io/badge/Kaggle-Notebook-20BEFF?style=flat-square&logo=kaggle&logoColor=white" alt="Kaggle" />
 </p>
 
 > **Abstract**  
 > **Korcen-Laya** is a fine-tuned Korean content moderation model built upon the multilingual ModernBERT backbone ([`convaiinnovations/laya-multilingual`](https://huggingface.co/convaiinnovations/laya-multilingual), 322M parameters). Designed for real-time Korean community moderation under severe real-world class imbalance (**94.9% benign vs. 5.1% toxic**), the model jointly predicts **9 fine-grained safety categories** and a **consolidated violation (`flagged`) score**. To improve long-tail recall (classes as sparse as 0.01%) and suppress Korean lexical false positives (e.g., benign Sino-Korean compounds such as *"시발점"*, *"시발역"*), our Kaggle v37 training pipeline integrates **Asymmetric Loss (ASL)**, **Layer-wise Learning Rate Decay (LLRD)**, **R-Drop consistency regularization**, **Exponential Moving Average (EMA)**, and **validation-calibrated per-class thresholds**.
 
+- **Hugging Face Model Hub (Weights & Model Card)**: [`Tanat05/Korcen-Laya`](https://huggingface.co/Tanat05/Korcen-Laya)
 - **Kaggle Training Notebook (Latest v37)**: [`tanat05/korcen-laya`](https://www.kaggle.com/code/tanat05/korcen-laya)
 - **Original Baseline Notebook**: [`tanat05/laya-korean-toxicity-model-training`](https://www.kaggle.com/code/tanat05/laya-korean-toxicity-model-training)
 - **Fine-Tuning Dataset**: [`tanat05/laya-korean-toxicity-finetune`](https://www.kaggle.com/datasets/tanat05/laya-korean-toxicity-finetune)
@@ -101,27 +103,28 @@ Install CUDA-matched PyTorch first, then install remaining dependencies:
 python -m pip install -r requirements.txt
 ```
 
-### Download Pre-Trained Weights (Kaggle)
-Because the trained weights (~1.23 GB) exceed standard Git limits, download the artifacts from Kaggle:
+### Download Pre-Trained Weights (Hugging Face Hub / Kaggle)
+Because the trained weights (~1.23 GB `model.pt` + encoder) exceed Git's file size limits, download them directly from **[Hugging Face (`Tanat05/Korcen-Laya`)](https://huggingface.co/Tanat05/Korcen-Laya)** or Kaggle:
+
+```python
+from huggingface_hub import snapshot_download
+from predict import predict
+
+model_dir = snapshot_download(repo_id="Tanat05/Korcen-Laya", local_dir="./model/korcen-laya")
+result = predict(model_dir, "이 문장을 분류해 주세요")
+print(result)
+```
+
+Or download via Kaggle CLI:
 
 ```bash
 kaggle kernels output tanat05/korcen-laya -p model
 ```
 
-### CLI & Python Inference
+### CLI Inference
 
 ```bash
-python predict.py model/laya_finetuned "이 문장을 분류해 주세요"
-```
-
-```python
-from predict import predict
-
-result = predict(
-    "model/laya_finetuned",
-    "이 문장을 분류해 주세요",
-)
-print(result)
+python predict.py model/korcen-laya "이 문장을 분류해 주세요"
 ```
 
 ### Local Training (`train.py`)
