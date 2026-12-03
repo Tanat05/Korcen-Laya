@@ -124,28 +124,9 @@ Evaluated on `200` balanced held-out test samples (`100` Clean / `100` Toxic) on
 | `self_harm` | 2 | 0.0% | 0.0% | 0.0% | 50.0% | 100.0% | 0.0% | 0.0% | 0.0% | **50.0%** |
 | `spam` | 2 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | **50.0%** |
 
-### 4.3 External Zero-Shot Korean Toxicity & Profanity Benchmarks (`v37` Server Checkpoint)
+### 4.3 CPU Inference Latency (`batch_size=1`, `v37` Server Checkpoint)
 
-Evaluated **zero-shot** (no dataset-specific fine-tuning) on the production `v37` checkpoint (`FP32` SDPA, `max_length=128`) against standard public Korean benchmarks:
-
-- **Korean UnSmile** *(Smilegate AI, 2022 — `valid` split, $N = 3{,}737$: `2,802` toxic / `935` clean; `악플/욕설` profanity subset $N = 786$)*
-- **BEEP!** *(Moon et al., SocialNLP@ACL 2020 — `labeled/dev.tsv`, $N = 471$: `311` hate+offensive / `160` clean)*
-
-| Benchmark | Decision Rule | Accuracy | Precision | Recall | Binary F1 | ROC-AUC | Subset Recall |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Korean UnSmile** ($N=3{,}737$) | **`Calibrated v37`** | **58.12%** | **93.59%** | **47.39%** | **0.6292** | **0.7769** | `46.44%` (`악플/욕설`) |
-| Korean UnSmile ($N=3{,}737$) | `Max-Score @ 0.50` | 54.56% | 96.23% | 41.01% | 0.5751 | 0.7769 | `40.59%` (`악플/욕설`) |
-| Korean UnSmile ($N=3{,}737$) | `Flagged Head @ 0.50` | 54.29% | 96.36% | 40.58% | 0.5711 | 0.7766 | `39.95%` (`악플/욕설`) |
-| **BEEP!** ($N=471$) | **`Calibrated v37`** | **41.19%** | **86.96%** | **12.86%** | **0.2241** | **0.6514** | `24.59%` (`hate`) |
-| BEEP! ($N=471$) | `Max-Score @ 0.50` | 39.92% | 91.18% | 9.97% | 0.1797 | 0.6514 | `22.13%` (`hate`) |
-| BEEP! ($N=471$) | `Flagged Head @ 0.50` | 39.49% | 90.62% | 9.32% | 0.1691 | 0.6441 | `21.31%` (`hate`) |
-
-> **BEEP! Label Breakdown (`Calibrated v37` / `Max-Score @ 0.50`)**  
-> `hate` ($N=122$): `24.59%` / `22.13%` · `offensive` ($N=189$): `5.29%` / `2.12%` · `none` ($N=160$, false-positive rate): **`3.75%`** / **`1.87%`**
-
-### 4.4 CPU Inference Latency (`batch_size=1`, `v37` Server Checkpoint)
-
-Measured on an 8-core ARM64 Linux CPU host (`LAYA_NUM_THREADS=6`, PyTorch `FP32` SDPA, `max_length=128`, 5 warmup + 50 timed Korean UnSmile samples):
+Measured on an 8-core ARM64 Linux CPU host (`LAYA_NUM_THREADS=6`, PyTorch `FP32` SDPA, `max_length=128`, 5 warmup + 50 timed Korean samples):
 
 | Runtime | Mean Latency | Median (`p50`) | Tail (`p95`) |
 | :--- | ---: | ---: | ---: |
@@ -206,7 +187,7 @@ python train.py --data-dir data --output-dir laya-korean-toxicity-model
 
 ## 7. Evaluation & Limitations
 
-- **Kaggle v40 & v37 Progression**: From the `v1` BCE baseline (`0.0741` Combined Macro-F1), `v37` reached `0.6034` and **`v40`** reached **`0.6254`** (`Flagged-F1 = 0.8301`, `Cat-Macro-F1 = 0.4207`). In Kaggle `v40`'s 9-way comparison across `200` held-out test samples (`100` Clean / `100` Toxic), Fine-Tuned Laya achieved **`90.5%` Accuracy**, **`100.0%` Precision**, **`81.0%` Recall**, **`89.5%` F1-Score**, and **`0.0%` FPR** (`23.21 ms` T4 latency). On external zero-shot benchmarks (`v37` server checkpoint), it scored `0.7769` ROC-AUC (`93.59%` precision) on Korean UnSmile and `0.6514` ROC-AUC (`86.96%` precision) on BEEP!.
+- **Kaggle v40 & v37 Progression**: From the `v1` BCE baseline (`0.0741` Combined Macro-F1), `v37` reached `0.6034` and **`v40`** reached **`0.6254`** (`Flagged-F1 = 0.8301`, `Cat-Macro-F1 = 0.4207`). In Kaggle `v40`'s 9-way comparison across `200` held-out test samples (`100` Clean / `100` Toxic), Fine-Tuned Laya achieved **`90.5%` Accuracy**, **`100.0%` Precision**, **`81.0%` Recall**, **`89.5%` F1-Score**, and **`0.0%` FPR** (`23.21 ms` T4 latency).
 - **Neural-Only False-Positive Limitation (`시발점`)**: Even in Kaggle `v40` (despite `Clean` `100.0%` overall held-out accuracy), the neural stress test still flagged `"시발점이라는 뜻의 단어입니다"`, and raw `v37` server weights also assign high scores to `"시발점"` (`0.9988`) and `"이 사건이 시발점이 되었다"` (`0.9999`). Production deployments should retain deterministic compound safelists or context overrides alongside neural scoring.
 - **Safety Notice**: Always evaluate on domain-specific held-out data and tune decision thresholds before enabling automated moderation actions. Do not rely solely on raw classifier scores for irreversible user penalties.
 - **Licenses**: Check the upstream licenses for [`convaiinnovations/laya-multilingual`](https://huggingface.co/convaiinnovations/laya-multilingual), [Convai Laya](https://github.com/convaiinnovations/laya), and the Kaggle dataset.
@@ -219,8 +200,6 @@ python train.py --data-dir data --output-dir laya-korean-toxicity-model
 - Liang, X., et al. (2021). *R-Drop: Regularized Dropout for Neural Networks*. NeurIPS 2021.
 - Clark, K., et al. (2020). *ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators*. ICLR 2020.
 - Guo, C., et al. (2017). *On Calibration of Modern Neural Networks*. ICML 2017.
-- Moon, J., Cho, W. I., & Lee, J. (2020). *BEEP! Korean Corpus of Online News Comments for Toxic Speech Detection*. SocialNLP @ ACL 2020.
-- Smilegate AI (2022). *Korean UnSmile Dataset* ([`smilegate-ai/kor_unsmile`](https://huggingface.co/datasets/smilegate-ai/kor_unsmile)).
 
 ```bibtex
 @misc{tanat05_korcen_laya_2026,
