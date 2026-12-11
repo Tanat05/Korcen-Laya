@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/PyTorch-2.11%20%2B%20CUDA%2012.8-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch" />
   <img src="https://img.shields.io/badge/Hugging%20Face-Tanat05%2FKorcen--Laya-FFD21E?style=flat-square&logo=huggingface&logoColor=black" alt="Hugging Face" />
   <img src="https://img.shields.io/badge/Kaggle-Notebook-20BEFF?style=flat-square&logo=kaggle&logoColor=white" alt="Kaggle" />
+  <img src="https://img.shields.io/badge/License-Apache%202.0-green?style=flat-square" alt="License" />
 </p>
 
 > **Abstract**  
@@ -190,7 +191,7 @@ python train.py --data-dir data --output-dir laya-korean-toxicity-model
 - **Kaggle v40 & v37 Progression**: From the `v1` BCE baseline (`0.0741` Combined Macro-F1), `v37` reached `0.6034` and **`v40`** reached **`0.6254`** (`Flagged-F1 = 0.8301`, `Cat-Macro-F1 = 0.4207`). In Kaggle `v40`'s 9-way comparison across `200` held-out test samples (`100` Clean / `100` Toxic), Fine-Tuned Laya achieved **`90.5%` Accuracy**, **`100.0%` Precision**, **`81.0%` Recall**, **`89.5%` F1-Score**, and **`0.0%` FPR** (`23.21 ms` T4 latency).
 - **Neural-Only False-Positive Limitation (`시발점`)**: Even in Kaggle `v40` (despite `Clean` `100.0%` overall held-out accuracy), the neural stress test still flagged `"시발점이라는 뜻의 단어입니다"`, and raw `v37` server weights also assign high scores to `"시발점"` (`0.9988`) and `"이 사건이 시발점이 되었다"` (`0.9999`). Production deployments should retain deterministic compound safelists or context overrides alongside neural scoring.
 - **Safety Notice**: Always evaluate on domain-specific held-out data and tune decision thresholds before enabling automated moderation actions. Do not rely solely on raw classifier scores for irreversible user penalties.
-- **Licenses**: Check the upstream licenses for [`convaiinnovations/laya-multilingual`](https://huggingface.co/convaiinnovations/laya-multilingual), [Convai Laya](https://github.com/convaiinnovations/laya), and the Kaggle dataset.
+- **License**: **Korcen-Laya** (code & fine-tuned model weights) is released under the [Apache License 2.0](./LICENSE). The upstream backbone [`convaiinnovations/laya-multilingual`](https://huggingface.co/convaiinnovations/laya-multilingual) is licensed under Apache-2.0, and the fine-tuning dataset [`tanat05/laya-korean-toxicity-finetune`](https://www.kaggle.com/datasets/tanat05/laya-korean-toxicity-finetune) is released under CC0-1.0 (Public Domain).
 
 ---
 
