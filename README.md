@@ -59,7 +59,7 @@ python predict.py model/korcen-laya "이 문장을 분류해 주세요" --thresh
 
 ## 9개 모델 공개 벤치마크 (10,000건 · 8개 데이터셋)
 
-Zero-leakage 균형 평가 (**정상 5,000 + 유해 5,000**, 각 데이터셋 1,250건):
+Zero-leakage 균형 평가 (**정상 5,000 + 유해 5,000**, 각 데이터셋 1,250건 · **공개 벤치마크 데이터셋**: [Hugging Face](https://huggingface.co/datasets/Tanat05/korcen-laya-korean-toxicity-benchmark) · [Kaggle](https://www.kaggle.com/datasets/tanat05/korcen-laya-korean-toxicity-benchmark), 행 단위 출처·원 라이선스 표기, CC-BY-SA-4.0):
 
 | 순위 | 모델 | Accuracy (%) | Precision (%) | Recall (%) | F1-Score (%) | FPR (오탐 %) | Latency (ms) |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -143,6 +143,7 @@ python train.py --data-dir data --output-dir laya-korean-toxicity-model
 - **Weights (Hugging Face)**: [`Tanat05/Korcen-Laya`](https://huggingface.co/Tanat05/Korcen-Laya)
 - **Training Notebook (Kaggle)**: [`tanat05/korcen-laya`](https://www.kaggle.com/code/tanat05/korcen-laya)
 - **Dataset (Kaggle, CC0-1.0)**: [`tanat05/laya-korean-toxicity-finetune`](https://www.kaggle.com/datasets/tanat05/laya-korean-toxicity-finetune)
+- **Benchmark Dataset (10K · 8 Datasets, CC-BY-SA-4.0)**: [Hugging Face](https://huggingface.co/datasets/Tanat05/korcen-laya-korean-toxicity-benchmark) · [Kaggle](https://www.kaggle.com/datasets/tanat05/korcen-laya-korean-toxicity-benchmark)
 - **License**: [Apache License 2.0](./LICENSE)
 
 ```bibtex
