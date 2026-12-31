@@ -10,7 +10,7 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-2ea44f?style=for-the-badge)](./LICENSE)
 [![Backbone](https://img.shields.io/badge/ModernBERT-322M-blue?style=for-the-badge)](https://huggingface.co/convaiinnovations/laya-multilingual)
 
-**8개 공개 데이터셋 10,000건 벤치마크 1위 (`F1 79.2%` · `Accuracy 78.7%` · `Recall 81.1%`)**  
+**국내외 16개 모델 · 8개 데이터셋 10,000건 벤치마크: 정확도 2위 (`78.7%`) · F1 3위 (`79.2%`) · 글로벌 다국어 모델 전체 압도**  
 실제 디스코드 커뮤니티 봇(15,000+ 서버)에서 실시간 채팅 검열에 운영 중인 오픈소스 모델입니다.
 
 </div>
@@ -21,7 +21,7 @@
 
 | 비교 항목 | 특징 |
 | :--- | :--- |
-| **1위 벤치마크 성능** | `UnSmile`, `K-MHaS`, `K-HATERS`, `KOLD`, `BEEP!`, `APEACH`, `ZIZUN`, `2runo` **10,000건 균형 평가 1위/9종 (`F1 79.2%`)** |
+| **국내외 최상위 성능** | 16개 국내외 모델 **10,000건 평가: 정확도 2위(`78.7%`) · F1 3위(`79.2%`)**, 최고 글로벌 모델(`TextDetox XLM-R Large v2`, `76.8%`) 대비 **`+2.4%p`**, 상위 국내 모델(`35.5~35.7%`) 대비 **`12%p` 낮은 오탐율(`23.6%`)** |
 | **9개 카테고리 동시 탐지** | 욕설·혐오·스팸·불법·폭력·자해·성적·위협·아동 성착취 + 종합 `flagged` 점수 |
 | **대폭 성장한 성능** | `v44` (`F1 49.8%`, 7위/9) → **`v55` (`F1 79.2%`, 1위/9, `+29.4%p`)** |
 | **CPU 환경 운영 가능** | 8코어 ARM64 Linux CPU (`FP32`, 6 threads) 기준 **평균 157.7ms / 메시지** |
@@ -57,21 +57,30 @@ python predict.py model/korcen-laya "이 문장을 분류해 주세요" --thresh
 
 ---
 
-## 9개 모델 공개 벤치마크 (10,000건 · 8개 데이터셋)
+## 16개 국내외 모델 공개 벤치마크 (10,000건 · 8개 데이터셋)
 
-Zero-leakage 균형 평가 (**정상 5,000 + 유해 5,000**, 각 데이터셋 1,250건 · **공개 벤치마크 데이터셋**: [Hugging Face](https://huggingface.co/datasets/Tanat05/korcen-laya-korean-toxicity-benchmark) · [Kaggle](https://www.kaggle.com/datasets/tanat05/korcen-laya-korean-toxicity-benchmark), 행 단위 출처·원 라이선스 표기, CC-BY-SA-4.0):
+균형 평가 (**정상 5,000 + 유해 5,000**, 각 데이터셋 1,250건 · **공개 벤치마크 데이터셋**: [Hugging Face](https://huggingface.co/datasets/Tanat05/korcen-laya-korean-toxicity-benchmark) · [Kaggle](https://www.kaggle.com/datasets/tanat05/korcen-laya-korean-toxicity-benchmark), 행 단위 출처·원 라이선스 표기, CC-BY-SA-4.0 · 확장 평가 노트북: [Kaggle](https://www.kaggle.com/code/tanat05/korcen-laya-extended-benchmark)):
 
-| 순위 | 모델 | Accuracy (%) | Precision (%) | Recall (%) | F1-Score (%) | FPR (오탐 %) | Latency (ms) |
-| :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **1** | **`Korcen-Laya (v55)`** | **78.7** | **77.5** | **81.1** | **79.2** | **23.6** | **21.77** |
-| 2 | `Smilegate UnSmile (KcELECTRA)` | 77.4 | 80.4 | 72.6 | 76.3 | 17.7 | 10.33 |
-| 3 | `HateScore (RoBERTa)` | 77.0 | 88.1 | 62.6 | 73.2 | 8.5 | 8.76 |
-| 4 | `Korcen-ML (VDCNN)` | 71.2 | 70.3 | 73.3 | 71.8 | 30.9 | 66.31 |
-| 5 | `Beomi HateSpeech (KcBERT)` | 60.0 | 55.6 | 99.6 | 71.3 | 79.7 | 9.05 |
-| 6 | `2tle Curse Detection (KcELECTRA)` | 76.1 | 90.0 | 58.7 | 71.1 | 6.5 | 8.63 |
-| 7 | `Korcen (Rule-based)` | 63.4 | 95.3 | 28.1 | 43.4 | 1.4 | 0.13 |
-| 8 | `Original Laya (Base)` | 61.7 | 85.2 | 28.2 | 42.4 | 4.9 | 27.83 |
-| 9 | `Heuristic (Regex/Jamo)` | 58.6 | 95.7 | 18.0 | 30.3 | 0.8 | 0.00 |
+| 순위 | 모델 | 구분 | Accuracy (%) | Precision (%) | Recall (%) | F1-Score (%) | FPR (오탐 %) | Latency (ms) |
+| :---: | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | `Sep-WH HateSpeech (KcELECTRA)` | KR | 79.4 | 72.6 | 94.6 | 82.1 | 35.7 | 7.81 |
+| 2 | `Beomi HateSpeech Multi-label (KcBERT)` | KR | 77.8 | 71.9 | 91.1 | 80.4 | 35.5 | 7.65 |
+| **3** | **`Korcen-Laya (v55)`** | **KR** | **78.7** | **77.5** | **81.1** | **79.2** | **23.6** | **21.77** |
+| 4 | `TextDetox (XLM-R Large v2)` | Global | 76.7 | 76.5 | 77.1 | 76.8 | 23.7 | 14.48 |
+| 5 | `Smilegate UnSmile (KcELECTRA)` | KR | 77.4 | 80.4 | 72.6 | 76.3 | 17.7 | 10.33 |
+| 6 | `HateScore (RoBERTa)` | KR | 77.0 | 88.1 | 62.6 | 73.2 | 8.5 | 8.76 |
+| 7 | `Korcen-ML (VDCNN)` | KR | 71.2 | 70.3 | 73.3 | 71.8 | 30.9 | 66.31 |
+| 8 | `Beomi HateSpeech (KcBERT)` | KR | 60.0 | 55.6 | 99.6 | 71.3 | 79.7 | 9.05 |
+| 9 | `2tle Curse Detection (KcELECTRA)` | KR | 76.1 | 90.0 | 58.7 | 71.1 | 6.5 | 8.63 |
+| 10 | `TextDetox (mBERT)` | Global | 64.2 | 78.6 | 39.1 | 52.2 | 10.6 | 7.72 |
+| 11 | `Korcen (Rule-based)` | KR | 63.4 | 95.3 | 28.1 | 43.4 | 1.4 | 0.13 |
+| 12 | `Original Laya (Base)` | Global | 61.7 | 85.2 | 28.2 | 42.4 | 4.9 | 27.83 |
+| 13 | `Horizon-Labs (Multilingual Base)` | Global | 60.2 | 89.1 | 23.3 | 36.9 | 2.9 | 18.14 |
+| 14 | `Heuristic (Regex/Jamo)` | KR | 58.6 | 95.7 | 18.0 | 30.3 | 0.8 | 0.00 |
+| 15 | `CitizenLab (mDistilBERT)` | Global | 50.2 | 60.7 | 1.4 | 2.7 | 0.9 | 4.25 |
+| 16 | `Detoxify Multilingual (XLM-R)` | Global | 50.1 | 54.8 | 1.4 | 2.7 | 1.1 | 8.05 |
+
+> **해석 포인트**: 상위 1·2위 국내 모델(`Sep-WH`, `Beomi Multi-label`)은 `BEEP!` 등에서 높은 재현율을 보이나 **오탐율(FPR)이 35% 이상**으로 실서비스에서는 정상 채팅이 과도하게 차단됩니다. **`Korcen-Laya (v55)`는 78.7% 정확도(전체 2위)와 23.6% 오탐율**로 탐지·오탐 균형이 가장 우수하며, 글로벌 다국어 모델(`TextDetox`, `Horizon-Labs`, `CitizenLab`, `Detoxify`) 전체를 상회합니다. *(추가 7종은 기본 임계값 0.50 기준, `Korcen-Laya`는 `v55` 보정 임계값 적용; `Detoxify`·`CitizenLab`은 한국어 저점 분포로 0.50 기준 재현율이 낮게 측정됨)*
 
 <details>
 <summary><b>데이터셋별 정확도 & 내부 테스트 ROC-AUC 상세 보기</b></summary>
