@@ -46,14 +46,14 @@ python predict.py ./model/korcen-laya "테스트할 문장" --threshold 0.70 --d
 8개 공개 한국어 데이터셋 균형 평가 (**10,000건**: 정상 5,000 / 유해 5,000, 데이터셋당 1,250건 · F1 순 Top 6).  
 데이터셋: [Hugging Face](https://huggingface.co/datasets/Tanat05/korcen-laya-korean-toxicity-benchmark) · [Kaggle](https://www.kaggle.com/datasets/tanat05/korcen-laya-korean-toxicity-benchmark) (`CC-BY-SA-4.0`) | 평가 노트북: [Kaggle](https://www.kaggle.com/code/tanat05/korcen-laya-extended-benchmark)
 
-| Rank | Model | Region | Acc | Precision | Recall | **F1** | FPR | Latency |
-| :---: | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | `Sep-WH HateSpeech (KcELECTRA)` | KR | 79.4 | 72.6 | 94.6 | 82.1 | 35.7 | 7.81 ms |
-| 2 | `Beomi HateSpeech Multi-label (KcBERT)` | KR | 77.8 | 71.9 | 91.1 | 80.4 | 35.5 | 7.65 ms |
-| **3** | **`Korcen-Laya (v55)`** | **KR** | **78.7** | **77.5** | **81.1** | **79.2** | **23.6** | **21.77 ms** |
-| 4 | `TextDetox (XLM-R Large v2)` | Global | 76.7 | 76.5 | 77.1 | 76.8 | 23.7 | 14.48 ms |
-| 5 | `Smilegate UnSmile (KcELECTRA)` | KR | 77.4 | 80.4 | 72.6 | 76.3 | 17.7 | 10.33 ms |
-| 6 | `HateScore (RoBERTa)` | KR | 77.0 | 88.1 | 62.6 | 73.2 | 8.5 | 8.76 ms |
+| Model | Region | Acc | Precision | Recall | F1 | FPR | Latency |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `Korcen-Laya (v55)` | KR | 78.7 | 77.5 | 81.1 | 79.2 | 23.6 | 21.77 ms |
+| `Sep-WH HateSpeech (KcELECTRA)` | KR | **79.4** | 72.6 | **94.6** | **82.1** | 35.7 | 7.81 ms |
+| `Beomi HateSpeech Multi-label (KcBERT)` | KR | 77.8 | 71.9 | 91.1 | 80.4 | 35.5 | **7.65 ms** |
+| `TextDetox (XLM-R Large v2)` | Global | 76.7 | 76.5 | 77.1 | 76.8 | 23.7 | 14.48 ms |
+| `Smilegate UnSmile (KcELECTRA)` | KR | 77.4 | 80.4 | 72.6 | 76.3 | 17.7 | 10.33 ms |
+| `HateScore (RoBERTa)` | KR | 77.0 | **88.1** | 62.6 | 73.2 | **8.5** | 8.76 ms |
 
 > `Korcen-Laya (v55)`는 1·2위 대비 **오탐율(FPR)을 ~12%p 낮추면서도 정확도 2위(`78.7%`)**를 기록하며, `Original Laya (Base)` 대비 **`+36.8%p` F1** (`42.4% → 79.2%`) 향상되었습니다.
 
@@ -62,39 +62,39 @@ python predict.py ./model/korcen-laya "테스트할 문장" --threshold 0.70 --d
 
 ### 전체 16개 모델 (10,000건 · F1 순)
 
-| Rank | Model | Region | Acc | Precision | Recall | F1 | FPR | Latency |
-| :---: | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | `Sep-WH HateSpeech (KcELECTRA)` | KR | 79.4 | 72.6 | 94.6 | 82.1 | 35.7 | 7.81 ms |
-| 2 | `Beomi HateSpeech Multi-label (KcBERT)` | KR | 77.8 | 71.9 | 91.1 | 80.4 | 35.5 | 7.65 ms |
-| **3** | **`Korcen-Laya (v55)`** | **KR** | **78.7** | **77.5** | **81.1** | **79.2** | **23.6** | **21.77 ms** |
-| 4 | `TextDetox (XLM-R Large v2)` | Global | 76.7 | 76.5 | 77.1 | 76.8 | 23.7 | 14.48 ms |
-| 5 | `Smilegate UnSmile (KcELECTRA)` | KR | 77.4 | 80.4 | 72.6 | 76.3 | 17.7 | 10.33 ms |
-| 6 | `HateScore (RoBERTa)` | KR | 77.0 | 88.1 | 62.6 | 73.2 | 8.5 | 8.76 ms |
-| 7 | `Korcen-ML (VDCNN)` | KR | 71.2 | 70.3 | 73.3 | 71.8 | 30.9 | 66.31 ms |
-| 8 | `Beomi HateSpeech (KcBERT)` | KR | 60.0 | 55.6 | 99.6 | 71.3 | 79.7 | 9.05 ms |
-| 9 | `2tle Curse Detection (KcELECTRA)` | KR | 76.1 | 90.0 | 58.7 | 71.1 | 6.5 | 8.63 ms |
-| 10 | `TextDetox (mBERT)` | Global | 64.2 | 78.6 | 39.1 | 52.2 | 10.6 | 7.72 ms |
-| 11 | `Korcen (Rule-based)` | KR | 63.4 | 95.3 | 28.1 | 43.4 | 1.4 | 0.13 ms |
-| 12 | `Original Laya (Base)` | Global | 61.7 | 85.2 | 28.2 | 42.4 | 4.9 | 27.83 ms |
-| 13 | `Horizon-Labs (Multilingual Base)` | Global | 60.2 | 89.1 | 23.3 | 36.9 | 2.9 | 18.14 ms |
-| 14 | `Heuristic (Regex/Jamo)` | KR | 58.6 | 95.7 | 18.0 | 30.3 | 0.8 | 0.00 ms |
-| 15 | `CitizenLab (mDistilBERT)` | Global | 50.2 | 60.7 | 1.4 | 2.7 | 0.9 | 4.25 ms |
-| 16 | `Detoxify Multilingual (XLM-R)` | Global | 50.1 | 54.8 | 1.4 | 2.7 | 1.1 | 8.05 ms |
+| Model | Region | Acc | Precision | Recall | F1 | FPR | Latency |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `Korcen-Laya (v55)` | KR | 78.7 | 77.5 | 81.1 | 79.2 | 23.6 | 21.77 ms |
+| `Sep-WH HateSpeech (KcELECTRA)` | KR | **79.4** | 72.6 | 94.6 | **82.1** | 35.7 | 7.81 ms |
+| `Beomi HateSpeech Multi-label (KcBERT)` | KR | 77.8 | 71.9 | 91.1 | 80.4 | 35.5 | 7.65 ms |
+| `TextDetox (XLM-R Large v2)` | Global | 76.7 | 76.5 | 77.1 | 76.8 | 23.7 | 14.48 ms |
+| `Smilegate UnSmile (KcELECTRA)` | KR | 77.4 | 80.4 | 72.6 | 76.3 | 17.7 | 10.33 ms |
+| `HateScore (RoBERTa)` | KR | 77.0 | 88.1 | 62.6 | 73.2 | 8.5 | 8.76 ms |
+| `Korcen-ML (VDCNN)` | KR | 71.2 | 70.3 | 73.3 | 71.8 | 30.9 | 66.31 ms |
+| `Beomi HateSpeech (KcBERT)` | KR | 60.0 | 55.6 | **99.6** | 71.3 | 79.7 | 9.05 ms |
+| `2tle Curse Detection (KcELECTRA)` | KR | 76.1 | 90.0 | 58.7 | 71.1 | 6.5 | 8.63 ms |
+| `TextDetox (mBERT)` | Global | 64.2 | 78.6 | 39.1 | 52.2 | 10.6 | 7.72 ms |
+| `Korcen (Rule-based)` | KR | 63.4 | 95.3 | 28.1 | 43.4 | 1.4 | 0.13 ms |
+| `Original Laya (Base)` | Global | 61.7 | 85.2 | 28.2 | 42.4 | 4.9 | 27.83 ms |
+| `Horizon-Labs (Multilingual Base)` | Global | 60.2 | 89.1 | 23.3 | 36.9 | 2.9 | 18.14 ms |
+| `Heuristic (Regex/Jamo)` | KR | 58.6 | **95.7** | 18.0 | 30.3 | **0.8** | **0.00 ms** |
+| `CitizenLab (mDistilBERT)` | Global | 50.2 | 60.7 | 1.4 | 2.7 | 0.9 | 4.25 ms |
+| `Detoxify Multilingual (XLM-R)` | Global | 50.1 | 54.8 | 1.4 | 2.7 | 1.1 | 8.05 ms |
 
 *비교 모델은 기본 임계값 `0.50`, `Korcen-Laya`는 `v55` 보정 임계값 기준. `Detoxify`·`CitizenLab`은 한국어 점수 분포가 낮아 `0.50` 기준 재현율이 낮게 측정됨.*
 
 ### 데이터셋별 정확도 (`1,250`건 / 세트)
 
-| Dataset | **`Korcen-Laya (v55)`** | UnSmile | HateScore | Korcen-ML | 2tle Curse | Korcen | Beomi | Base Laya |
+| Dataset | `Korcen-Laya (v55)` | UnSmile | HateScore | Korcen-ML | 2tle Curse | Korcen | Beomi | Base Laya |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `APEACH` | **79.4%** | 78.5% | 77.8% | 71.2% | 74.5% | 62.5% | 56.6% | 61.2% |
 | `KOLD` | **75.2%** | 71.5% | 66.3% | 64.0% | 63.0% | 53.4% | 64.3% | 58.5% |
-| `K-MHaS` | **77.8%** | 76.6% | 82.6% | 72.4% | 77.0% | 63.8% | 57.8% | 60.6% |
-| `UnSmile` | **79.8%** | 84.5% | 87.4% | 72.6% | 78.2% | 68.3% | 56.2% | 65.2% |
+| `K-MHaS` | 77.8% | 76.6% | **82.6%** | 72.4% | 77.0% | 63.8% | 57.8% | 60.6% |
+| `UnSmile` | 79.8% | 84.5% | **87.4%** | 72.6% | 78.2% | 68.3% | 56.2% | 65.2% |
 | `BEEP!` | **72.8%** | 70.4% | 64.3% | 67.3% | 64.1% | 54.5% | 70.6% | 57.6% |
 | `K-HATERS` | **75.4%** | 72.6% | 66.2% | 64.1% | 71.5% | 55.7% | 56.4% | 56.7% |
-| `ZIZUN` | **87.4%** | 85.2% | 90.2% | 79.1% | 90.1% | 74.4% | 61.7% | 69.2% |
-| `2runo` | **82.1%** | 80.1% | 81.6% | 78.8% | 90.7% | 74.3% | 55.8% | 64.2% |
+| `ZIZUN` | 87.4% | 85.2% | **90.2%** | 79.1% | 90.1% | 74.4% | 61.7% | 69.2% |
+| `2runo` | 82.1% | 80.1% | 81.6% | 78.8% | **90.7%** | 74.3% | 55.8% | 64.2% |
 
 ### 내부 Discord 테스트 ROC-AUC (`v55`, 21,664건 · 유해 4.2%)
 
