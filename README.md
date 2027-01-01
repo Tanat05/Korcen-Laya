@@ -119,14 +119,13 @@ python predict.py ./model/korcen-laya "테스트할 문장" --threshold 0.70 --d
 - **Limitations**: `"배고파 죽겠다"`, `"미친 듯이 공부했다"`, `"시발역"` 등 과장·유사 표현에서 오탐이 발생할 수 있습니다. 영구 제재 등 불가역 조치에는 단일 점수 단독 사용을 피하고 도메인별 임계값을 조정하세요.
 
 ```bash
-# 로컬 재학습 (fine-tuning dataset: CC0-1.0)
-kaggle datasets download -d tanat05/laya-korean-toxicity-finetune -p data --unzip
+# 로컬 재학습 (학습 데이터셋은 개인정보 보호를 위해 비공개로 전환됨)
 python train.py --data-dir data --output-dir laya-korean-toxicity-model
 ```
 
 ## License
 
-- **Code & Weights**: [Apache License 2.0](./LICENSE) · **Weights**: [Hugging Face](https://huggingface.co/Tanat05/Korcen-Laya) · **Fine-tune Data**: [Kaggle (`CC0-1.0`)](https://www.kaggle.com/datasets/tanat05/laya-korean-toxicity-finetune) · **Benchmark Data**: [HF](https://huggingface.co/datasets/Tanat05/korcen-laya-korean-toxicity-benchmark) / [Kaggle (`CC-BY-SA-4.0`)](https://www.kaggle.com/datasets/tanat05/korcen-laya-korean-toxicity-benchmark)
+- **Code & Weights**: [Apache License 2.0](./LICENSE) · **Weights**: [Hugging Face](https://huggingface.co/Tanat05/Korcen-Laya) · **Fine-tune Data**: Private (비공개) · **Benchmark Data**: [HF](https://huggingface.co/datasets/Tanat05/korcen-laya-korean-toxicity-benchmark) / [Kaggle (`CC-BY-SA-4.0`)](https://www.kaggle.com/datasets/tanat05/korcen-laya-korean-toxicity-benchmark)
 
 ```bibtex
 @misc{tanat05_korcen_laya_2026,

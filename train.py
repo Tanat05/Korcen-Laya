@@ -66,6 +66,7 @@ def read_records(data_dir):
     for path in files:
         if "custom_rule" in path.name:
             continue
+        is_curated = path.name.startswith(("benign_shibal_compounds", "feedback_corrections"))
         with path.open(encoding="utf-8") as file:
             for line in file:
                 line = line.strip()
@@ -104,9 +105,12 @@ def read_records(data_dir):
                     if value is None:
                         value = source_categories.get(category.replace("_", "/"), False)
                     labels[category] = int(bool(value))
-                flagged, labels = sanitize_labels(
-                    text, target.get("flagged", False), labels
-                )
+                if is_curated:
+                    flagged, labels = int(bool(target.get("flagged", False))), dict(labels)
+                else:
+                    flagged, labels = sanitize_labels(
+                        text, target.get("flagged", False), labels
+                    )
                 records.append({"text": text, "labels": labels, "flagged": flagged})
 
     if not records:
@@ -481,10 +485,12 @@ def train(args):
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
             torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+            scale_before = scaler.get_scale()
             scaler.step(optimizer)
             scaler.update()
-            scheduler.step()
-            ema.update(model)
+            if scaler.get_scale() >= scale_before:
+                scheduler.step()
+                ema.update(model)
             running_loss += loss.item()
 
         ema.apply_shadow(model)
