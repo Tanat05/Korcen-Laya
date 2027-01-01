@@ -125,7 +125,7 @@ python train.py --data-dir data --output-dir laya-korean-toxicity-model
 
 ## License
 
-- **Code & Weights**: [Apache License 2.0](./LICENSE) · **Weights**: [Hugging Face](https://huggingface.co/Tanat05/Korcen-Laya) · **Fine-tune Data**: Private (비공개) · **Benchmark Data**: [HF](https://huggingface.co/datasets/Tanat05/korcen-laya-korean-toxicity-benchmark) / [Kaggle (`CC-BY-SA-4.0`)](https://www.kaggle.com/datasets/tanat05/korcen-laya-korean-toxicity-benchmark)
+- **Code & Weights**: [Apache License 2.0](./LICENSE) · **Weights**: [Hugging Face](https://huggingface.co/Tanat05/Korcen-Laya) · **Custom Rule Model**: [GitHub](./custom_rule) / [Hugging Face](https://huggingface.co/Tanat05/Korcen-Laya-Custom-Rule) · **Fine-tune Data**: Private (비공개) · **Benchmark Data**: [HF](https://huggingface.co/datasets/Tanat05/korcen-laya-korean-toxicity-benchmark) / [Kaggle (`CC-BY-SA-4.0`)](https://www.kaggle.com/datasets/tanat05/korcen-laya-korean-toxicity-benchmark)
 
 ```bibtex
 @misc{tanat05_korcen_laya_2026,
